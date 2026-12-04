@@ -1,9 +1,80 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="An interactive inbox management demo using synthetic messages."><title>Inbox Cleaner | Workspace</title><link rel="stylesheet" href="./styles.css"></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Filter and organize a synthetic inbox with reversible bulk actions.">
+  <title>Inbox Cleaner</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
 <body>
-<header><div class="brand">Inbox Cleaner<span> / workspace</span></div><a href="https://github.com/adarshgoswamii/gmail-cleaner">Source code</a></header>
-<main><aside><p class="label">WORKSPACE</p><nav aria-label="Mailbox"><button data-view="inbox" aria-pressed="true">Inbox <span id="inbox-count"></span></button><button data-view="unread" aria-pressed="false">Unread <span id="unread-count"></span></button><button data-view="trash" aria-pressed="false">Trash <span id="trash-count"></span></button></nav><div class="note"><strong>Demo environment</strong><p>Sample messages only. No Gmail account is connected, and no real emails are modified.</p></div></aside>
-<section class="content"><p class="label">EMAIL MANAGEMENT</p><h1 id="heading">Inbox</h1><p class="sub">Find, select and organize messages in one workspace.</p><div class="toolbar"><label class="search">Search messages<input id="search" type="search" placeholder="Sender, subject or category"></label><button id="reset" class="secondary">Reset demo</button></div>
-<div class="panel"><div class="actions"><label><input id="select-all" type="checkbox"> Select visible</label><span id="selection" aria-live="polite"></span><button id="move" disabled>Move to trash</button></div><div id="messages"></div></div><p id="status" role="status"></p></section></main>
-<script type="module" src="./app.mjs"></script></body></html>
+  <a class="skip" href="#workspace">Skip to inbox</a>
+  <header class="topbar">
+    <div class="shell">
+      <a class="brand" href="./">Inbox<span>Cleaner</span></a>
+      <a class="source" href="https://github.com/adarshgoswamii/gmail-cleaner">Source code ↗</a>
+    </div>
+  </header>
+  <main class="shell workspace" id="workspace" tabindex="-1">
+    <aside>
+      <h2>Mailbox</h2>
+      <nav aria-label="Mailbox">
+        <button type="button" data-view="inbox" aria-pressed="true">Inbox <span id="inbox-count"></span></button>
+        <button type="button" data-view="unread" aria-pressed="false">Unread <span id="unread-count"></span></button>
+        <button type="button" data-view="trash" aria-pressed="false">Trash <span id="trash-count"></span></button>
+      </nav>
+      <div class="sample-note">
+        <strong>Sample inbox</strong>
+        <p>Explore with synthetic messages. Changes are stored in this browser.</p>
+        <button id="reset" class="text-button" type="button" disabled>Reset sample inbox</button>
+      </div>
+    </aside>
+    <section class="content" aria-labelledby="heading">
+      <h1 id="heading" tabindex="-1">Inbox</h1>
+      <p id="view-description" class="description">Search, filter, and organize sample messages.</p>
+      <div class="filters">
+        <label>Search messages
+          <input id="search" type="search" placeholder="Sender, subject, or category" disabled>
+        </label>
+        <label>Category
+          <select id="category" disabled><option value="">All categories</option></select>
+        </label>
+      </div>
+      <p id="results" class="results" role="status"></p>
+      <p id="storage-error" class="notice" role="status" hidden></p>
+      <div class="panel">
+        <div class="actions">
+          <label class="check-label"><input id="select-all" type="checkbox" disabled> Select visible</label>
+          <span id="selection" aria-live="polite"></span>
+          <div class="bulk">
+            <button id="mark-read" class="secondary" type="button" disabled>Mark read</button>
+            <button id="mark-unread" class="secondary" type="button" disabled>Mark unread</button>
+            <button id="move" class="primary" type="button" disabled>Move to trash</button>
+          </div>
+        </div>
+        <p id="loading" class="empty">Loading sample inbox…</p>
+        <noscript><p class="empty">Enable JavaScript to use the sample inbox.</p></noscript>
+        <ul id="messages" aria-label="Messages"></ul>
+      </div>
+      <p id="status" class="feedback" role="status"></p>
+    </section>
+  </main>
+  <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-copy">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-copy"></p>
+      <div class="dialog-actions">
+        <button class="secondary" value="cancel" autofocus>Cancel</button>
+        <button class="primary" id="confirm-action" value="confirm"></button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module">
+    import("./app.mjs").catch(() => {
+      const loading = document.getElementById("loading");
+      loading.setAttribute("role", "alert");
+      loading.textContent = "The sample inbox could not load. Reload the page to try again.";
+    });
+  </script>
+</body>
+</html>
