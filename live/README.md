@@ -32,3 +32,17 @@ UV_CACHE_DIR="$PWD/.uv-cache" uv run --locked python -m unittest discover -s tes
 ```
 
 Tests use a fake Google provider to verify state, PKCE, replay rejection, token isolation, CSRF, read-only scope, confirmed Trash and restore, cancellation, partial failure and disconnect. No live Google calls are made by the suite. A real Google verification requires OAuth credentials and consent.
+
+For browser verification without contacting Google, start the test-only server with synthetic metadata.
+
+```sh
+PYTHONPATH=. UV_CACHE_DIR="$PWD/.uv-cache" uv run --locked python tests/mock_server.py
+```
+
+With Playwright available, run the browser regression from another shell in `live/`.
+
+```sh
+CHROMIUM_PATH=/usr/bin/chromium node --test tests/browser.cjs
+```
+
+The browser intercepts the Google consent request and drives the callback, one-time confirmation, and disconnect against the fake provider.
