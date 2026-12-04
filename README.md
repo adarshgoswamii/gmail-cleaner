@@ -42,7 +42,7 @@ The browser test exercises filtering, selection, keyboard navigation, confirmati
 
 The existing Gmail Cleaner Vercel project serves this static demo. The deployment configuration adds a same-origin script policy and excludes test and connector files. Preview builds can be checked through the pull request. Use a signed-out browser to verify the preview before promoting or merging.
 
-The [separate Flask connector](https://github.com/adarshgoswamii/gmail-cleaner/pull/2) requires authorized Google OAuth consent and is reviewed separately.
+The [separate Flask connector](live/README.md) requires authorized Google OAuth consent and is reviewed separately.
 
 ## License
 
