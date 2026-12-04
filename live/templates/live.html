@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inbox Cleaner | Live Gmail workspace</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <main>
+    <h1>Live Gmail workspace</h1>
+    {% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+    {% if not connected %}
+      <p>Connect your own Gmail account to see sender and subject metadata for up to ten messages per view.</p>
+      {% if allow_trash %}<p>With your approval, this session can move messages to Trash and restore them.</p>
+      {% else %}<p>This session requests read-only access.</p>{% endif %}
+      <form method="post" action="{{ url_for('connect') }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><button>Connect Gmail</button>
+      </form>
+    {% else %}
+      <nav aria-label="Mailbox">
+        {% for key, label in mailboxes.items() %}
+          <a href="{{ url_for('inbox', view=key) }}" {% if view == key %}aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+      <form method="post" action="{{ url_for('disconnect') }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondary">Disconnect</button>
+      </form>
+      {% if confirmation %}
+        <section aria-labelledby="confirm-title">
+          <h2 id="confirm-title">Confirm change</h2>
+          <p>{{ 'Move to Trash' if action == 'trash' else 'Restore from Trash' }} {{ count }} selected Gmail message{{ '' if count == 1 else 's' }}?</p>
+          <form method="post" action="{{ url_for('apply_trash') }}">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="confirmation" value="{{ confirmation }}">
+            <button type="submit" name="cancel" value="yes" class="secondary">Cancel</button>
+            <button>Confirm {{ 'move to Trash' if action == 'trash' else 'restore' }}</button>
+          </form>
+        </section>
+      {% elif not error %}
+        <section aria-labelledby="mailbox-title">
+          <h2 id="mailbox-title">{{ mailboxes[view] }}</h2>
+          {% for notice in notices %}<p role="status">{{ notice }}</p>{% endfor %}
+          {% if messages %}
+            <form method="post" action="{{ url_for('confirm') }}">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <input type="hidden" name="mode" value="{{ 'restore' if view == 'trash' else 'trash' }}">
+              <ul>
+                {% for message in messages %}
+                  <li>
+                    {% if allow_trash %}<input type="checkbox" name="message" value="{{ message.id }}"
+                      aria-label="Select {{ message.subject }}">{% endif %}
+                    <div><strong>{{ message.subject }}</strong><br>{{ message.sender }}
+                      {% if message.unread %}<span class="unread">Unread</span>{% endif %}</div>
+                  </li>
+                {% endfor %}
+              </ul>
+              {% if allow_trash %}<button>{{ 'Review restore' if view == 'trash' else 'Review move to Trash' }}</button>{% endif %}
+            </form>
+          {% else %}<p>No messages shown in this view.</p>{% endif %}
+        </section>
+      {% endif %}
+    {% endif %}
+  </main>
+</body>
+</html>

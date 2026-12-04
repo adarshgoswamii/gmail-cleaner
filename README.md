@@ -40,7 +40,7 @@ The browser test exercises filtering, selection, keyboard navigation, confirmati
 
 ## Live Gmail integration
 
-The static demo uses a synthetic inbox. The proposed Flask and Gmail API integration requires an authorized OAuth client and separate secure token storage. Real account connections and live-mail actions are outside this demo's workflow.
+The static demo uses a synthetic inbox. A [separate Flask connector](live/README.md) implements consent, read-only metadata views, and optional confirmed Trash and restore operations. It requires an authorized OAuth client and is excluded from the static Vercel deployment.
 
 ## License
 
