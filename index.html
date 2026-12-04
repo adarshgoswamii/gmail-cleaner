@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="An interactive inbox management demo using synthetic messages."><title>Inbox Cleaner | Workspace</title><link rel="stylesheet" href="./styles.css"></head>
+<body>
+<header><div class="brand">Inbox Cleaner<span> / workspace</span></div><a href="https://github.com/adarshgoswamii/gmail-cleaner">Source code</a></header>
+<main><aside><p class="label">WORKSPACE</p><nav aria-label="Mailbox"><button data-view="inbox" aria-pressed="true">Inbox <span id="inbox-count"></span></button><button data-view="unread" aria-pressed="false">Unread <span id="unread-count"></span></button><button data-view="trash" aria-pressed="false">Trash <span id="trash-count"></span></button></nav><div class="note"><strong>Demo environment</strong><p>Sample messages only. No Gmail account is connected, and no real emails are modified.</p></div></aside>
+<section class="content"><p class="label">EMAIL MANAGEMENT</p><h1 id="heading">Inbox</h1><p class="sub">Find, select and organize messages in one workspace.</p><div class="toolbar"><label class="search">Search messages<input id="search" type="search" placeholder="Sender, subject or category"></label><button id="reset" class="secondary">Reset demo</button></div>
+<div class="panel"><div class="actions"><label><input id="select-all" type="checkbox"> Select visible</label><span id="selection" aria-live="polite"></span><button id="move" disabled>Move to trash</button></div><div id="messages"></div></div><p id="status" role="status"></p></section></main>
+<script type="module" src="./app.mjs"></script></body></html>
