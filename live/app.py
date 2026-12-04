@@ -17,6 +17,7 @@ from google_gmail import GmailError, GoogleGmail, MESSAGE_ID
 @dataclass
 class Account:
     token: str = field(repr=False)
+    mailboxes: dict[str, dict[str, str]] = field(default_factory=dict, repr=False)
     confirmation: tuple | None = None
 
 
@@ -113,10 +114,16 @@ def create_app(config=None, provider=None):
             abort(404)
         messages = []
         if connected:
+            if allow_trash:
+                with confirmation_lock:
+                    connected.mailboxes.pop(view, None)
             try:
                 messages = gmail.messages(connected.token, view)
             except GmailError as error:
                 return show_error(str(error))
+            if allow_trash:
+                with confirmation_lock:
+                    connected.mailboxes[view] = {message["id"]: message["subject"] for message in messages}
         return render_template("live.html", csrf=csrf(), connected=bool(connected), allow_trash=allow_trash,
                                mailboxes=mailboxes, view=view, messages=messages, notices=get_flashed_messages())
 
@@ -167,16 +174,19 @@ def create_app(config=None, provider=None):
         connected = account()
         if not allow_trash or not connected:
             abort(403)
-        action = request.form.get("mode")
+        view = request.form.get("view")
         ids = tuple(dict.fromkeys(request.form.getlist("message")))
-        if action not in ("trash", "restore") or not 1 <= len(ids) <= 10 or not all(MESSAGE_ID.fullmatch(id) for id in ids):
+        if view not in mailboxes or not 1 <= len(ids) <= 10 or not all(MESSAGE_ID.fullmatch(id) for id in ids):
             abort(400)
         nonce = token_urlsafe(32)
         with confirmation_lock:
-            connected.confirmation = (nonce, action, ids, monotonic() + 300)
+            displayed = connected.mailboxes.get(view, {})
+            if not all(id in displayed for id in ids):
+                return show_error("The selection no longer matches the displayed mailbox. Reopen the mailbox and try again.", 409)
+            subjects = [displayed[id] for id in ids]
+            connected.confirmation = (nonce, view, ids, monotonic() + 300)
         return render_template("live.html", connected=True, csrf=csrf(), allow_trash=True,
-                               mailboxes=mailboxes, view="trash" if action == "restore" else "inbox",
-                               confirmation=nonce, action=action, count=len(ids))
+                               mailboxes=mailboxes, view=view, confirmation=nonce, subjects=subjects)
 
     @app.post("/trash/apply")
     def apply_trash():
@@ -190,18 +200,18 @@ def create_app(config=None, provider=None):
             if not intent or intent[3] < monotonic() or not compare_digest(intent[0].encode(), nonce.encode()):
                 abort(409)
             connected.confirmation = None
-        _, action, ids, _ = intent
+        _, view, ids, _ = intent
         if request.form.get("cancel") == "yes":
-            return redirect(url_for("inbox", view="trash" if action == "restore" else "inbox"), code=303)
+            return redirect(url_for("inbox", view=view), code=303)
         success = 0
         for id in ids:
             try:
-                gmail.change_trash(connected.token, id, action == "trash")
+                gmail.change_trash(connected.token, id, view != "trash")
                 success += 1
             except GmailError:
                 continue
         flash(f"{success} of {len(ids)} messages updated.")
-        return redirect(url_for("inbox", view="trash" if action == "restore" else "inbox"), code=303)
+        return redirect(url_for("inbox", view=view), code=303)
 
     return app
 

@@ -21,7 +21,7 @@ Open `http://localhost:3008/`. Use only an explicitly authorized test account. S
 
 - OAuth uses state verification and PKCE. Pending handoffs and bearer tokens live in bounded, short-lived server memory. The signed browser cookie contains opaque session handles and a form CSRF token.
 - Sessions end on expiry, restart, or local disconnect. The connector requests online access and does not retain refresh tokens. Use Google account settings to revoke the grant itself.
-- Mutations are POST-only and require a one-time confirmation. Confirmation expires after five minutes. Results report successful actions even when Google rejects some of the batch.
+- Mutations are POST-only and require a one-time confirmation. The confirmation lists the selected subjects and accepts only messages from the displayed mailbox. Confirmation expires after five minutes. Results report successful actions even when Google rejects some of the batch.
 - Responses use no-store caching. The development server binds to loopback and omits URL query strings from access logs. Use HTTPS with secure cookies and a production server before considering external hosting. The current in-memory session design is for one local process.
 - The static sample demo is deployed independently. No connector credentials belong in that deployment.
 

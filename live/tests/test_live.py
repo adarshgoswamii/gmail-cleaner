@@ -24,7 +24,10 @@ class FakeGmail:
     def messages(self, token, view):
         if token != "server-side-test-token":
             raise AssertionError("Missing server-side token")
-        return [{"id": "123abc", "sender": "Synthetic", "subject": "<script>example</script>", "unread": True}]
+        return [
+            {"id": "123abc", "sender": "Synthetic", "subject": "<script>example</script>", "unread": True},
+            {"id": "other", "sender": "Synthetic", "subject": "Another message", "unread": False},
+        ]
 
     def change_trash(self, token, message_id, move):
         if token != "server-side-test-token":
@@ -70,8 +73,10 @@ class LiveTests(TestCase):
         self.assertEqual(challenge, expected)
         return state
 
-    def confirm(self, mode, ids):
-        response = self.client.post("/trash/confirm", data={"csrf": self.csrf(), "mode": mode, "message": ids})
+    def confirm(self, view, ids):
+        csrf = self.csrf()
+        self.client.get("/", query_string={"view": view})
+        response = self.client.post("/trash/confirm", data={"csrf": csrf, "view": view, "message": ids})
         self.assertEqual(response.status_code, 200)
         return response.get_data(as_text=True).split('name="confirmation" value="', 1)[1].split('"', 1)[0]
 
@@ -96,7 +101,7 @@ class LiveTests(TestCase):
     def test_trash_uses_one_time_confirmation_and_partial_outcome(self):
         self.connect()
         self.provider.changes_fail = {"other"}
-        nonce = self.confirm("trash", ["123abc", "other", "123abc"])
+        nonce = self.confirm("inbox", ["123abc", "other", "123abc"])
         self.assertEqual(self.provider.actions, [])
         response = self.client.post("/trash/apply", data={"csrf": self.csrf(), "confirmation": nonce}, follow_redirects=True)
         self.assertIn(b"1 of 2 messages updated.", response.data)
@@ -106,14 +111,23 @@ class LiveTests(TestCase):
 
     def test_cancel_restore_and_disconnect(self):
         self.connect()
-        cancelled = self.confirm("restore", ["123abc"])
+        cancelled = self.confirm("trash", ["123abc"])
         self.client.post("/trash/apply", data={"csrf": self.csrf(), "confirmation": cancelled, "cancel": "yes"})
         self.assertEqual(self.provider.actions, [])
-        nonce = self.confirm("restore", ["123abc"])
+        nonce = self.confirm("trash", ["123abc"])
         self.client.post("/trash/apply", data={"csrf": self.csrf(), "confirmation": nonce})
         self.assertEqual(self.provider.actions, [("123abc", False)])
         self.client.post("/disconnect", data={"csrf": self.csrf()})
         self.assertEqual(self.client.post("/trash/confirm", data={"csrf": self.csrf(), "mode": "trash"}).status_code, 403)
+
+    def test_confirmation_rejects_messages_outside_the_displayed_mailbox(self):
+        self.connect()
+        response = self.client.post("/trash/confirm", data={
+            "csrf": self.csrf(), "view": "inbox", "message": "unlisted",
+        })
+        self.assertEqual(response.status_code, 409)
+        self.assertIn(b"selection no longer matches the displayed mailbox", response.data)
+        self.assertEqual(self.provider.actions, [])
 
     def test_read_only_blocks_mutations_and_uses_lower_scope(self):
         self.client = create_app({**self.config, "GMAIL_ALLOW_TRASH": False}, provider=self.provider).test_client()

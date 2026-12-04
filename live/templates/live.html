@@ -28,12 +28,15 @@
       {% if confirmation %}
         <section aria-labelledby="confirm-title">
           <h2 id="confirm-title">Confirm change</h2>
-          <p>{{ 'Move to Trash' if action == 'trash' else 'Restore from Trash' }} {{ count }} selected Gmail message{{ '' if count == 1 else 's' }}?</p>
+          <p>{{ 'Restore from Trash' if view == 'trash' else 'Move to Trash' }} {{ subjects|length }} selected Gmail message{{ '' if subjects|length == 1 else 's' }}?</p>
+          <ul aria-label="Selected messages">
+            {% for subject in subjects %}<li>{{ subject }}</li>{% endfor %}
+          </ul>
           <form method="post" action="{{ url_for('apply_trash') }}">
             <input type="hidden" name="csrf" value="{{ csrf }}">
             <input type="hidden" name="confirmation" value="{{ confirmation }}">
             <button type="submit" name="cancel" value="yes" class="secondary">Cancel</button>
-            <button>Confirm {{ 'move to Trash' if action == 'trash' else 'restore' }}</button>
+            <button>Confirm {{ 'restore' if view == 'trash' else 'move to Trash' }}</button>
           </form>
         </section>
       {% elif not error %}
@@ -43,7 +46,7 @@
           {% if messages %}
             <form method="post" action="{{ url_for('confirm') }}">
               <input type="hidden" name="csrf" value="{{ csrf }}">
-              <input type="hidden" name="mode" value="{{ 'restore' if view == 'trash' else 'trash' }}">
+              <input type="hidden" name="view" value="{{ view }}">
               <ul>
                 {% for message in messages %}
                   <li>

@@ -6,7 +6,7 @@ test("mock OAuth redirects, confirms a trash action, and disconnects", async () 
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-    const url = "http://127.0.0.1:3108/";
+    const url = process.env.GMAIL_MOCK_URL || "http://127.0.0.1:3108/";
     let intercepted = false;
     await page.route("https://accounts.google.com/**", route => {
       intercepted = true;
@@ -21,6 +21,7 @@ test("mock OAuth redirects, confirms a trash action, and disconnects", async () 
     assert.ok(intercepted);
     assert.ok(await page.evaluate(() => document.styleSheets[0].cssRules.length > 0));
     await page.getByRole("button", { name: "Review move to Trash" }).click();
+    await page.getByRole("list", { name: "Selected messages" }).getByText("Sample invoice", { exact: true }).waitFor();
     await page.getByRole("button", { name: "Confirm move to Trash" }).click();
     await page.getByText("1 of 1 messages updated.").waitFor();
     if (process.env.MOCK_SCREENSHOT_DIR) {
