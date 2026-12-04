@@ -1,0 +1,4 @@
+live/
+tests/
+*.test.mjs
+README.md

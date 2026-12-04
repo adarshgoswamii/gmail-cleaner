@@ -1,6 +1,6 @@
 # Inbox Cleaner
 
-Inbox Cleaner is a browser-based sample inbox for testing reversible bulk email organization. Try searching for “November”, selecting the invoice, moving it to Trash, and restoring it. All 12 messages are synthetic.
+A browser-based sample inbox for reversible bulk email organization. Try searching for “November”, moving the invoice to Trash, and restoring it. All 12 messages are synthetic and the demo needs no account.
 
 ## Run locally
 
@@ -38,9 +38,11 @@ CHROMIUM_PATH=/usr/bin/chromium node --test tests/browser.cjs
 
 The browser test exercises filtering, selection, keyboard navigation, confirmation cancellation, trash, restore, reset, reload, narrow layouts, and failure feedback.
 
-## Live Gmail integration
+## Release
 
-The static demo uses a synthetic inbox. The proposed Flask and Gmail API integration requires an authorized OAuth client and separate secure token storage. Real account connections and live-mail actions are outside this demo's workflow.
+The existing Gmail Cleaner Vercel project serves this static demo. The deployment configuration adds a same-origin script policy and excludes test and connector files. Preview builds can be checked through the pull request. Use a signed-out browser to verify the preview before promoting or merging.
+
+The [separate Flask connector](https://github.com/adarshgoswamii/gmail-cleaner/pull/2) requires authorized Google OAuth consent and is reviewed separately.
 
 ## License
 
